@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio Person API</title>
+<meta name="claude:search" content="Laboratorio práctico de diez misiones y un reto final para levantar, probar, observar, administrar, desplegar y testear una API REST de Spring Boot con JWT, Docker Compose, Skaffold, Grafana y Grafana Loki. Cada misión tiene objetivo, comandos con botón de copiar, criterios de éxito marcables y una pregunta con respuesta desplegable; un mapa de ruta muestra el progreso. Guía de prácticas o hands-on lab de bootcamp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--mut:light-dark(#4b5a61,#a7b6bd);--red:light-dark(#e3120b,#ff5b4f);--sl:light-dark(#2e6f8e,#7cc3e3);--pn:light-dark(#e3ecf0,#18272f);--rl:light-dark(#c8d5db,#2c3d46);--ok:light-dark(#1d6b3a,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.58 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.2vw,52px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:center}
+.term{background:var(--pn);padding:18px 20px;font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none}
+.term b{display:block;font:600 15px Inter,sans-serif;margin-bottom:6px}
+.term .ok{color:var(--ok)}.term .r{color:var(--red)}
+h2{font-size:clamp(26px,3vw,36px)}
+h3{font-size:17px;margin:1.1em 0 .45em}
+p{margin:0 0 .7em}
+a{color:var(--sl)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere;font-variant-ligatures:none}
+pre{margin:0;background:var(--pn);padding:12px 14px;overflow-x:auto;font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none}
+.c{color:var(--mut)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:.3em .8em;margin-bottom:18px}
+.lead{font-size:19px;line-height:1.45;max-width:62ch;margin-top:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:15px}
+.meta b{display:block;font-size:22px;font-family:"Source Serif 4",Georgia,serif}
+.top{border-bottom:1px solid var(--rl)}
+.route{margin-top:30px;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));border-top:4px solid var(--rl);position:relative}
+.route a{position:relative;padding:22px 8px 0 0;color:inherit;text-decoration:none;font-size:14px;line-height:1.3}
+.route a::before{content:"";position:absolute;top:-14px;left:0;width:24px;height:24px;border-radius:50%;background:var(--bg);border:4px solid var(--rl)}
+.route a.done::before{background:var(--red);border-color:var(--red)}
+.route a.done::after{content:"";position:absolute;top:-7px;left:7px;width:9px;height:5px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg)}
+.route a b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.route a:hover span{color:var(--red)}
+.fill{position:absolute;top:-4px;left:0;height:4px;background:var(--red);width:0;transition:width .3s}
+.prog{margin-top:22px;font-size:15px;color:var(--mut)}
+.prog strong{color:var(--ink);font-size:17px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rl);padding-block:8px}
+.scroll{overflow-x:auto;display:flex;gap:4px;white-space:nowrap}
+.scroll a{flex:none;padding:8px 10px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600}
+.scroll a:hover{color:var(--red)}
+.scroll a.done{color:var(--ok)}
+html{scroll-padding-top:72px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:20px}
+.rules>div+div{border-left:1px solid var(--rl);padding-left:28px}
+.m{border-top:1px solid var(--rl)}
+.mh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px}
+.mh .num{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(40px,5vw,60px);line-height:1;color:var(--red);font-weight:600}
+.mh .dur{color:var(--mut);font-size:15px;margin-left:auto}
+.goal{font-size:18.5px;max-width:70ch;margin:12px 0 0}
+.goal b{color:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px;margin-top:22px}
+.grid>aside{border-left:1px solid var(--rl);padding-left:28px}
+ol.st{margin:0;padding-left:1.4em}
+ol.st>li{margin-bottom:16px}
+ol.st>li>p{margin-bottom:.4em}
+.code{position:relative}
+.code button{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;font:600 13px Inter,sans-serif;border:1px solid var(--rl);background:var(--bg);color:var(--ink);cursor:pointer}
+.code button:hover{border-color:var(--ink)}
+.code pre{padding-right:84px}
+.check{list-style:none;padding:0;margin:0}
+.check li{margin:0 0 6px}
+.check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:44px;padding:6px 0}
+.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--red)}
+.check input:checked+span{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--rl)}
+aside h3:first-child{margin-top:0}
+details{border-top:1px solid var(--rl);margin-top:14px;padding-top:6px}
+summary{cursor:pointer;font-weight:600;padding:11px 0}
+details p{margin-top:.3em}
+.slide{font-size:14.5px;color:var(--mut);margin-top:14px}
+.warn{border-left:4px solid var(--red);padding:8px 0 8px 14px;margin:12px 0;background:transparent}
+.t{width:100%;border-collapse:collapse;font-size:15px}
+.t th{text-align:left;border-bottom:2px solid var(--ink);padding:6px 10px 6px 0}
+.t td{border-bottom:1px solid var(--rl);padding:7px 10px 7px 0;vertical-align:top}
+.done-m .num{color:var(--ok)}
+.reset{min-height:44px;padding:0 16px;font:600 15px Inter,sans-serif;border:1px solid var(--rl);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:12px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--sl);outline-offset:2px}
+footer{border-top:1px solid var(--rl);color:var(--mut);font-size:14.5px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:24px}.grid,.rules{grid-template-columns:minmax(0,1fr)}.grid>aside,.rules>div+div{border-left:0;padding-left:0;border-top:1px solid var(--rl);padding-top:18px}.route{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:34px;border-top:0}.route a::before{top:-12px}.fill{display:none}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+ <span class="tab">Laboratorio práctico · Person API</span>
+ <div class="hero"><div>
+ <h1>Opera la Person API de punta a punta: diez misiones, del primer arranque a un incidente resuelto</h1>
+ <p class="lead">Levantarás el stack, conseguirás y leerás un JWT, provocarás cada error de la API, los encontrarás en Grafana Loki, rotarás secretos, desplegarás un cambio con Skaffold y romperás un test a propósito. Cada misión termina con criterios de éxito que puedes marcar.</p>
+ <div class="meta">
+  <div><b>≈ 3 h</b>duración total</div>
+  <div><b>10 + 1</b>misiones y reto final</div>
+  <div><b>Intermedio</b>Docker, curl y Spring Boot básicos</div>
+  <div><b>Guía</b><a href="https://claude.ai/artifact/FoQ8aB1ULQ71rYpxpgXku9">Guía de operación Person API</a></div>
+ </div>
+ </div>
+ <figure class="term" aria-label="Resultados que verás durante el laboratorio" style="margin:0">
+  <b>Lo que habrás visto al terminar</b>
+  <div>$ docker compose ps <span class="ok">→ 3 × (healthy)</span></div>
+  <div>$ jwt payload <span class="ok">→ aud person-api · exp − iat = 3600</span></div>
+  <div>$ errores <span class="r">→ 401 · 400 · 403 · 404 · 409 · 429</span></div>
+  <div>$ LogQL rechazos <span class="ok">→ 10</span></div>
+  <div>$ token tras rotar <span class="r">→ 401</span></div>
+  <div>$ make dev + Ctrl-C <span class="ok">→ stack abajo</span></div>
+  <div>$ límite 5 → 3 <span class="r">→ expected 401, was 429</span></div>
+ </figure>
+ </div>
+ <nav class="route" id="route" aria-label="Mapa de misiones">
+  <span class="fill" id="fill"></span>
+  <a href="#m1" data-m="m1"><b>1</b><span>Preparar</span></a>
+  <a href="#m2" data-m="m2"><b>2</b><span>Levantar</span></a>
+  <a href="#m3" data-m="m3"><b>3</b><span>Leer un JWT</span></a>
+  <a href="#m4" data-m="m4"><b>4</b><span>CRUD</span></a>
+  <a href="#m5" data-m="m5"><b>5</b><span>Errores</span></a>
+  <a href="#m6" data-m="m6"><b>6</b><span>Grafana y Loki</span></a>
+  <a href="#m7" data-m="m7"><b>7</b><span>Rotar secretos</span></a>
+  <a href="#m8" data-m="m8"><b>8</b><span>Persistencia</span></a>
+  <a href="#m9" data-m="m9"><b>9</b><span>Skaffold</span></a>
+  <a href="#m10" data-m="m10"><b>10</b><span>Tests</span></a>
+  <a href="#reto" data-m="reto"><b>Reto</b><span>Incidentes</span></a>
+ </nav>
+ <p class="prog" id="prog" aria-live="polite"><strong>0 de 11</strong> misiones completadas</p>
+</div></header>
+
+<div class="nav band" style="padding-block:6px"><div class="wrap scroll" id="links">
+ <a href="#reglas">Antes de empezar</a><a href="#m1" data-m="m1">1 Preparar</a><a href="#m2" data-m="m2">2 Levantar</a><a href="#m3" data-m="m3">3 JWT</a><a href="#m4" data-m="m4">4 CRUD</a><a href="#m5" data-m="m5">5 Errores</a><a href="#m6" data-m="m6">6 Grafana</a><a href="#m7" data-m="m7">7 Secretos</a><a href="#m8" data-m="m8">8 Persistencia</a><a href="#m9" data-m="m9">9 Skaffold</a><a href="#m10" data-m="m10">10 Tests</a><a href="#reto" data-m="reto">Reto</a><a href="#cierre">Cierre</a>
+</div></div>
+
+<section class="band" id="reglas"><div class="wrap">
+ <h2>Antes de empezar: tres reglas que evitan la mitad de los atascos</h2>
+ <div class="rules">
+  <div><h3>Una sola terminal, en la raíz del repo</h3><p>Todos los comandos se lanzan desde la raíz del proyecto, en la rama <code>feature/person-api-jwt-keycloak-loki</code>. Las misiones encadenan variables de shell (<code>TOKEN</code>, <code>H</code>, <code>J</code>): si abres otra terminal, vuelve a definirlas.</p></div>
+  <div><h3>El .env no se enseña</h3><p>Contiene la clave que firma los tokens y la contraseña de Grafana. Puedes listar sus <b>nombres</b>, nunca sus valores, en capturas o pantallas compartidas.</p></div>
+  <div><h3>Puertos 8080 y 3000 libres</h3><p>Si otro proyecto los ocupa (por ejemplo, otro <code>docker compose</code>), páralo antes con <code>docker compose -p &lt;proyecto&gt; stop</code>. Loki no publica puerto, así que el 3100 no estorba.</p></div>
+ </div>
+ <p class="slide">El progreso que marques se guarda solo en este navegador.</p>
+ <button class="reset" type="button" id="reset">Borrar mi progreso</button>
+</div></section>
+
+<!-- M1 -->
+<section class="band m" id="m1" data-m="m1"><div class="wrap">
+ <div class="mh"><span class="num">1</span><h2>Preparar el entorno</h2><span class="dur">10 min</span></div>
+ <p class="goal"><b>Objetivo:</b> confirmar que tienes cada herramienta y que los puertos que usará el stack están libres.</p>
+ <div class="grid">
+  <ol class="st">
+   <li><p>Comprueba las herramientas. Skaffold solo hace falta en la misión 9; Java y Maven, en la 10.</p><div class="code"><pre>docker --version &amp;&amp; docker compose version
+make --version | head -1; openssl version; jq --version
+skaffold version            <span class="c"># misión 9</span>
+java -version; mvn -v | head -1   <span class="c"># misión 10</span></pre></div></li>
+   <li><p>Mira si algo escucha ya en 8080 o 3000. Si sale alguna línea, libera ese puerto.</p><div class="code"><pre>ss -ltn | grep -E ':(8080|3000) '   <span class="c"># macOS: lsof -iTCP:8080 -sTCP:LISTEN</span></pre></div></li>
+   <li><p>Cambia a la rama del proyecto.</p><div class="code"><pre>git fetch origin
+git checkout feature/person-api-jwt-keycloak-loki</pre></div></li>
+  </ol>
+  <aside>
+   <h3>Criterios de éxito</h3>
+   <ul class="check">
+    <li><label><input type="checkbox" id="m1-1"><span>Docker y Compose v2 responden con su versión</span></label></li>
+    <li><label><input type="checkbox" id="m1-2"><span>make, openssl y jq están instalados</span></label></li>
+    <li><label><input type="checkbox" id="m1-3"><span>Los puertos 8080 y 3000 están libres</span></label></li>
+    <li><label><input type="checkbox" id="m1-4"><span>Estoy en <code>feature/person-api-jwt-keycloak-loki</code></span></label></li>
+   </ul>
+   <details><summary>Pregunta: ¿por qué no hace falta liberar el 3100 de Loki?</summary><p>Porque Loki no tiene autenticación y el compose no publica su puerto: la API y Grafana lo alcanzan por la red interna de Compose con el nombre <code>loki</code>.</p></details>
+   <p class="slide">Guía: diapositiva 2, «Antes de empezar».</p>
+  </aside>
+ </div>
+</div></section>
+
+<!-- M2 -->
+<section class="band m" id="m2" data-m="m2"><div class="wrap">
+ <div class="mh"><span class="num">2</span><h2>Levantar el stack</h2><span class="dur">15 min</span></div>
+ <p class="goal"><b>Objetivo:</b> tener person-api, Loki y Grafana en estado <i>healthy</i> y la API respondiendo <code>UP</code>.</p>
+ <div class="grid">
+  <ol class="st">
+   <li><p>Genera el <code>.env</code> con secretos aleatorios y comprueba qué variables tiene, sin mostrar valores.</p><div class="code"><pre>make env
+grep -v '^#' .env | cut -d= -f1</pre></div></li>
+   <li><p>Construye la imagen y levanta los tres servicios con Compose. Skaffold llega en la misión 9.</p><div class="code"><pre>docker build -t person-api:latest .
+docker compose up -d</pre></div></li>
+   <li><p>Espera a que los tres digan <code>(healthy)</code>. La primera vez tarda uno o dos minutos.</p><div class="code"><pre>docker compose ps</pre></div></li>
+   <li><p>Comprueba la API y abre Grafana en el navegador: <code>http://localhost:3000</code>.</p><div class="code"><pre>curl -s localhost:8080/actuator/health</pre></div></li>
+  </ol>
+  <aside>
+   <h3>Criterios de éxito</h3>
+   <ul class="check">
+    <li><label><input type="checkbox" id="m2-1"><span><code>.env</code> tiene JWT_SECRET, API_CLIENT_ID, API_CLIENT_SECRET y GRAFANA_PASSWORD</span></label></li>
+    <li><label><input type="checkbox" id="m2-2"><span>Los tres contenedores aparecen como <code>(healthy)</code></span></label></li>
+    <li><label><input type="checkbox" id="m2-3"><span>El health check devuelve <code>{"status":"UP"}</code></span></label></li>
+    <li><label><input type="checkbox" id="m2-4"><span>Veo la pantalla de login de Grafana</span></label></li>
+   </ul>
+   <details><summary>Pregunta: ¿qué pasa si lanzas <code>docker compose up -d</code> sin <code>.env</code>?</summary><p>Compose se niega a arrancar con el mensaje <code>set JWT_SECRET in .env</code>. El proyecto no tiene secretos por defecto a propósito.</p></details>
+   <p class="slide">Guía: diapositivas 3 y 4, «Levantar» y «Qué se levanta».</p>
+  </aside>
+ </div>
+</div></section>
+
+<!-- M3 -->
+<section class="band m" id="m3" data-m="m3"><div class="wrap">
+ <div class="mh"><span class="num">3</span><h2>Conseguir y leer un JWT</h2><span class="dur">15 min</span></div>
+ <p class="goal"><b>Objetivo:</b> obtener un token con el flujo <code>client_credentials</code> y comprobar, decodificándolo, quién lo emite, para quién es y cuánto dura.</p>
+ <div class="grid">
+  <ol class="st">
+   <li><p>Carga los secretos del <code>.env</code> en tu shell.</p><div class="code"><pre>set -a; . ./.env; set +a</pre></div></li>
+   <li><p>Pide el token y mira la respuesta sin el token en sí.</p><div class="code"><pre>R=$(curl -s -u "person-client:$API_CLIENT_SECRET" \
+  -d grant_type=client_credentials localhost:8080/oauth2/token)
+echo "$R" | jq 'del(.access_token)'
+TOKEN=$(echo "$R" | jq -r .access_token)</pre></div></li>
+   <li><p>Decodifica la cabecera y la carga. Son Base64URL, así que primero se cambian <code>-</code> y <code>_</code>.</p><div class="code"><pre>b64(){ jq -R "split(\".\")[$1] | gsub(\"-\";\"+\") | gsub(\"_\";\"/\") | @base64d | fromjson"; }
+echo "$TOKEN" | b64 0
+echo "$TOKEN" | b64 1
+echo "$TOKEN" | b64 1 | jq '.exp - .iat'</pre></div><p class="slide">Si tu jq protesta por el relleno, usa: <code>echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+' | base64 -d</code></p></li>
+  </ol>
+  <aside>
+   <h3>Criterios de éxito</h3>
+   <ul class="check">
+    <li><label><input type="checkbox" id="m3-1"><span>La respuesta trae <code>token_type: Bearer</code> y <code>expires_in: 3600</code></span></label></li>
+    <li><label><input type="checkbox" id="m3-2"><span>La cabecera es <code>{"alg":"HS256"}</code></span></label></li>
+    <li><label><input type="checkbox" id="m3-3"><span>La carga tiene <code>iss</code> http://person-api, <code>aud</code> person-api y <code>scope</code> «persons.read persons.write»</span></label></li>
+    <li><label><input type="checkbox" id="m3-4"><span><code>exp − iat</code> da 3600</span></label></li>
+   </ul>
+   <details><summary>Pregunta: si cualquiera puede leer la carga, ¿qué impide que alguien cambie el scope?</summary><p>La firma HMAC-SHA256: se calcula sobre cabecera y carga con <code>JWT_SECRET</code>. Si cambias un solo carácter, la API recalcula la firma, no coincide y responde 401. La firma protege la integridad, no la confidencialidad.</p></details>
+   <p class="slide">Guía: diapositiva 5, «Probar a mano».</p>
+  </aside>
+ </div>
+</div></section>
+
+<!-- M4 -->
+<section class="band m" id="m4" data-m="m4"><div class="wrap">
+ <div class="mh"><span class="num">4</span><h2>Recorrer el CRUD con bloqueo optimista</h2><span class="dur">15 min</span></div>
+ <p class="goal"><b>Objetivo:</b> crear, paginar, leer, actualizar y borrar personas, y ver cómo <code>version</code> evita que dos actualizaciones se pisen.</p>
+ <div class="grid">
+  <ol class="st">
+   <li><p>Prepara las cabeceras y crea dos personas.</p><div class="code"><pre>H="Authorization: Bearer $TOKEN"; J='Content-Type: application/json'
+curl -s -H "$H" -H "$J" localhost:8080/api/v1/persons \
+  -d '{"firstName":"Ada","lastName":"Lovelace","email":"ada@example.com"}'
+curl -s -H "$H" -H "$J" localhost:8080/api/v1/persons \
+  -d '{"firstName":"Alan","lastName":"Turing","email":"alan@example.com","city":"London"}'</pre></div></li>
+   <li><p>Pide la segunda página con una persona por página.</p><div class="code"><pre>curl -s -H "$H" 'localhost:8080/api/v1/persons?size=1&amp;page=1' | jq '{content: [.content[].firstName], page}'</pre></div></li>
+   <li><p>Actualiza a Ada enviando su versión actual (0) y repite con la misma versión, ya desactualizada.</p><div class="code"><pre>curl -s -X PUT -H "$H" -H "$J" localhost:8080/api/v1/persons/1 \
+  -d '{"firstName":"Ada","lastName":"King","email":"ada@example.com","version":0}' | jq '{lastName, version}'
+curl -s -o /dev/null -w '%{http_code}\n' -X PUT -H "$H" -H "$J" localhost:8080/api/v1/persons/1 \
+  -d '{"firstName":"Ada","lastName":"Byron","email":"ada@example.com","version":0}'</pre></div></li>
+   <li><p>Borra a Alan y comprueba que ya no existe.</p><div class="code"><pre>curl -s -o /dev/null -w '%{http_code}\n' -X DELETE -H "$H" localhost:8080/api/v1/persons/2
+curl -s -o /dev/null -w '%{http_code}\n' -H "$H" localhost:8080/api/v1/persons/2</pre></div></li>
+  </ol>
+  <aside>
+   <h3>Criterios de éxito</h3>
+   <ul class="check">
+    <li><label><input type="checkbox" id="m4-1"><span>Las dos creaciones devuelven el JSON con <code>id</code> y <code>version: 0</code></span></label></li>
+    <li><label><input type="checkbox" id="m4-2"><span>La página 1 contiene a Alan y <code>totalElements</code> es 2</span></label></li>
+    <li><label><input type="checkbox" id="m4-3"><span>El primer PUT deja <code>version: 1</code>; el segundo devuelve <b>409</b></span></label></li>
+    <li><label><input type="checkbox" id="m4-4"><span>DELETE devuelve 204 y la lectura posterior, 404</span></label></li>
+   </ul>
+   <details><summary>Pregunta: ¿qué problema real evita el 409 del segundo PUT?</summary><p>La actualización perdida: dos clientes leen la versión 0, el primero guarda y el segundo, sin saberlo, sobrescribiría sus cambios. Con <code>@Version</code>, el segundo recibe 409 y debe releer.</p></details>
+   <p class="slide">Guía: diapositiva 5. Personas de ejemplo.</p>
+  </aside>
+ </div>
+</div></section>
+
+<!-- M5 -->
+<section class="band m" id="m5" data-m="m5"><div class="wrap">
+ <div class="mh"><span class="num">5</span><h2>Provocar cada error a propósito</h2><span class="dur">20 min</span></div>
+ <p class="goal"><b>Objetivo:</b> conseguir que la API responda 401, 400, 409, 404, 403 y 429, y saber explicar cada uno. Estos errores serán tu rastro en Grafana.</p>
+ <div class="grid">
+  <ol class="st">
+   <li><p><b>401</b> sin token, <b>404</b> con un id que no existe y <b>409</b> con un email repetido en mayúsculas.</p><div class="code"><pre>curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/api/v1/persons
+curl -s -o /dev/null -w '%{http_code}\n' -H "$H" localhost:8080/api/v1/persons/999
+curl -s -o /dev/null -w '%{http_code}\n' -H "$H" -H "$J" localhost:8080/api/v1/persons \
+  -d '{"firstName":"A","lastName":"B","email":"ADA@EXAMPLE.COM"}'</pre></div></li>
+   <li><p><b>400</b>: datos inválidos. Fíjate en qué campos nombra <code>errors</code>.</p><div class="code"><pre>curl -s -H "$H" -H "$J" localhost:8080/api/v1/persons \
+  -d '{"firstName":"","lastName":"X","email":"no-es-email"}' | jq '.status, .errors'</pre></div></li>
+   <li><p><b>403</b>: pide un token solo de lectura e intenta escribir con él.</p><div class="code"><pre>RO=$(curl -s -u "person-client:$API_CLIENT_SECRET" -d grant_type=client_credentials \
+  -d scope=persons.read localhost:8080/oauth2/token | jq -r .access_token)
+curl -s -o /dev/null -w 'GET %{http_code}\n' -H "Authorization: Bearer $RO" localhost:8080/api/v1/persons
+curl -s -o /dev/null -w 'POST %{http_code}\n' -H "Authorization: Bearer $RO" -H "$J" localhost:8080/api/v1/persons \
+  -d '{"firstName":"C","lastName":"D","email":"c@example.com"}'</pre></div></li>
+   <li><p><b>429</b>: once intentos con un secreto incorrecto y, después, uno con el correcto.</p><div class="code"><pre>for i in $(seq 1 11); do curl -s -o /dev/null -w '%{http_code} ' -u person-client:incorrecta \
+  -d grant_type=client_credentials localhost:8080/oauth2/token; done; echo
+curl -s -D - -o /dev/null -u "person-client:$API_CLIENT_SECRET" \
+  -d grant_type=client_credentials localhost:8080/oauth2/token | grep -iE '^HTTP|retry-after'</pre></div>
+   <p class="warn">Tu IP queda bloqueada 60 segundos, también con el secreto correcto. Espera antes de pedir más tokens.</p></li>
+  </ol>
+  <aside>
+   <h3>Criterios de éxito</h3>
+   <ul class="check">
+    <li><label><input type="checkbox" id="m5-1"><span>401 sin token, 404 con id 999, 409 con el email en mayúsculas</span></label></li>
+    <li><label><input type="checkbox" id="m5-2"><span>400 con <code>errors</code> para <code>email</code> y <code>firstName</code></span></label></li>
+    <li><label><input type="checkbox" id="m5-3"><span>Con el token de solo lectura: GET 200 y POST <b>403</b></span></label></li>
+    <li><label><input type="checkbox" id="m5-4"><span>Diez 401 seguidos de un 429, y <code>Retry-After: 60</code> incluso con el secreto bueno</span></label></li>
+   </ul>
+   <details><summary>Pregunta: ¿por qué <code>ADA@EXAMPLE.COM</code> choca con <code>ada@example.com</code>?</summary><p>El servicio guarda los emails en minúsculas antes de insertarlos, y la base de datos tiene una restricción única sobre el email. Esa restricción también resuelve las inserciones simultáneas, que antes daban 500.</p></details>
+   <details><summary>Pregunta: ¿qué diferencia hay entre 401 y 403?</summary><p>401: la API no sabe quién eres (sin token, caducado o firma inválida). 403: sabe quién eres, pero tu token no tiene el scope que exige el método (<code>persons.write</code>).</p></details>
+   <p class="slide">Guía: diapositiva 5, tabla de respuestas.</p>
+  </aside>
+ </div>
+</div></section>
+
+<!-- M6 -->
+<section class="band m" id="m6" data-m="m6"><div class="wrap">
+ <div class="mh"><span class="num">6</span><h2>Encontrar tu rastro en Grafana y Loki</h2><span class="dur">20 min</span></div>
+ <p class="goal"><b>Objetivo:</b> localizar en Grafana los errores que provocaste en la misión 5 y contarlos con LogQL.</p>
+ <div class="grid">
+  <ol class="st">
+   <li><p>Entra en <code>http://localhost:3000</code> con <code>admin</code> y tu contraseña:</p><div class="code"><pre>grep '^GRAFANA_PASSWORD=' .env | cut -d= -f2</pre></div></li>
+   <li><p>Abre Dashboards → <b>Person API - Logs by Level</b>. En el desplegable <b>Level</b> deja solo <code>WARN</code> y busca en el panel Logs las líneas «Token request rejected».</p></li>
+   <li><p>Ve a <b>Explore</b>, elige el datasource Loki y ejecuta estas consultas, en modo código, con el rango «Last 1 hour»:</p><div class="code"><pre>sum by (level) (count_over_time({app="person-api"}[1h]))
+sum(count_over_time({app="person-api"} |= "Token request rejected" [1h]))
+{app="person-api", level="WARN"} |= "not found"
+{app="person-api"} |= "Created person"</pre></div></li>
+   <li><p>Compara: ¿cuántos «Token request rejected» hay, y cuántas peticiones lanzaste en el bucle de la misión 5?</p></li>
+  </ol>
+  <aside>
+   <h3>Criterios de éxito</h3>
+   <ul class="check">
+    <li><label><input type="checkbox" id="m6-1"><span>El dashboard muestra barras de INFO y WARN</span></label></li>
+    <li><label><input type="checkbox" id="m6-2"><span>Con Level = WARN veo las líneas de credenciales rechazadas</span></label></li>
+    <li><label><input type="checkbox" id="m6-3"><span>La consulta de «Token request rejected» devuelve <b>10</b>, no 11</span></label></li>
+    <li><label><input type="checkbox" id="m6-4"><span>Encuentro el «Person id=999 not found» de la misión 5</span></label></li>
+   </ul>
+   <details><summary>Pregunta: lanzaste 11 peticiones malas, ¿por qué solo hay 10 líneas?</summary><p>La undécima ya no llegó a comprobar credenciales: el limitador la cortó con 429 antes, y ese corte no se registra. Solo los 10 intentos que fallaron al validar escriben un WARN.</p></details>
+   <details><summary>Pregunta: ¿por qué los logs llevan solo tres etiquetas?</summary><p>Loki indexa solo las etiquetas (<code>app</code>, <code>host</code>, <code>level</code>). Si añadieras una etiqueta con muchos valores, como el id de persona, el índice crecería sin control; el texto se filtra en la consulta con <code>|=</code>.</p></details>
+   <p class="slide">Guía: diapositivas 6 y 7, «Observar».</p>
+  </aside>
+ </div>
+</div></section>
+
+<!-- M7 -->
+<section class="band m" id="m7" data-m="m7"><div class="wrap">
+ <div class="mh"><span class="num">7</span><h2>Rotar secretos sin quedarse a medias</h2><span class="dur">20 min</span></div>
+ <p class="goal"><b>Objetivo:</b> cambiar la clave que firma los tokens y la contraseña de Grafana, y comprobar el efecto real de cada cambio.</p>
+ <div class="grid">
+  <ol class="st">
+   <li><p>Guarda tu token actual y genera un <code>JWT_SECRET</code> nuevo en el <code>.env</code>. En macOS, usa <code>sed -i ''</code>.</p><div class="code"><pre>OLD=$TOKEN
+sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')|" .env</pre></div></li>
+   <li><p><b>Recarga el <code>.env</code> en la shell</b> y recrea solo la API.</p><div class="code"><pre>set -a; . ./.env; set +a
+docker compose up -d --force-recreate person-api
+docker compose ps person-api        <span class="c"># espera a (healthy)</span></pre></div>
+   <p class="warn">Sin la primera línea, Compose usaría el <code>JWT_SECRET</code> antiguo que exportaste en la misión 3: las variables de la shell tienen prioridad sobre el <code>.env</code>.</p></li>
+   <li><p>Prueba el token viejo, pide uno nuevo y lista las personas.</p><div class="code"><pre>curl -s -o /dev/null -w 'viejo %{http_code}\n' -H "Authorization: Bearer $OLD" localhost:8080/api/v1/persons
+TOKEN=$(curl -s -u "person-client:$API_CLIENT_SECRET" -d grant_type=client_credentials \
+  localhost:8080/oauth2/token | jq -r .access_token); H="Authorization: Bearer $TOKEN"
+curl -s -H "$H" localhost:8080/api/v1/persons | jq .page</pre></div></li>
+   <li><p>Ahora cambia <code>GRAFANA_PASSWORD</code>, recrea Grafana e intenta entrar con la contraseña nueva.</p><div class="code"><pre>sed -i "s|^GRAFANA_PASSWORD=.*|GRAFANA_PASSWORD=$(openssl rand -hex 12)|" .env
+set -a; . ./.env; set +a
+docker compose up -d --force-recreate grafana
+curl -s -o /dev/null -w '%{http_code}\n' -u "admin:$GRAFANA_PASSWORD" localhost:3000/api/search</pre></div></li>
+   <li><p>Aplícala de verdad desde la CLI de Grafana y vuelve a probar.</p><div class="code"><pre>docker compose exec grafana grafana cli admin reset-admin-password "$GRAFANA_PASSWORD"
+curl -s -o /dev/null -w '%{http_code}\n' -u "admin:$GRAFANA_PASSWORD" localhost:3000/api/search</pre></div></li>
+  </ol>
+  <aside>
+   <h3>Criterios de éxito</h3>
+   <ul class="check">
+    <li><label><input type="checkbox" id="m7-1"><span>El token viejo devuelve <b>401</b> tras recrear la API</span></label></li>
+    <li><label><input type="checkbox" id="m7-2"><span>El token nuevo funciona y <code>totalElements</code> es 0: las personas se perdieron</span></label></li>
+    <li><label><input type="checkbox" id="m7-3"><span>Tras recrear Grafana, la contraseña nueva da <b>401</b></span></label></li>
+    <li><label><input type="checkbox" id="m7-4"><span>Después de <code>reset-admin-password</code>, da 200</span></label></li>
+   </ul>
+   <details><summary>Pregunta: ¿por qué desaparecieron las personas?</summary><p>La base es H2 en memoria: vive dentro del contenedor y se pierde al recrearlo. Flyway vuelve a crear la tabla vacía en cada arranque.</p></details>
+   <details><summary>Pregunta: ¿por qué Grafana ignora la contraseña nueva?</summary><p><code>GF_SECURITY_ADMIN_PASSWORD</code> solo se usa cuando Grafana crea su base de datos por primera vez. Esa base vive en el volumen <code>grafana-data</code>, que sobrevive a la recreación.</p></details>
+   <p class="slide">Guía: diapositiva 8, «Administrar».</p>
+  </aside>
+ </div>
+</div></section>
+
+<!-- M8 -->
+<section class="band m" id="m8" data-m="m8"><div class="wrap">
+ <div class="mh"><span class="num">8</span><h2>Qué datos se pierden y cuáles se quedan</h2><span class="dur">10 min</span></div>
+ <p class="goal"><b>Objetivo:</b> distinguir con pruebas lo volátil (personas) de lo persistente (logs y Grafana).</p>
+ <div class="grid">
+  <ol class="st">
+   <li><p>Para el stack y mira qué volúmenes quedan.</p><div class="code"><pre>make down
+docker volume ls | grep -E 'loki-data|grafana-data'</pre></div></li>
+   <li><p>Vuelve a levantarlo y espera a <code>(healthy)</code>.</p><div class="code"><pre>docker compose up -d
+docker compose ps</pre></div></li>
+   <li><p>En Grafana, con el rango «Last 3 hours», repite la consulta de los rechazos de la misión 6.</p><div class="code"><pre>sum(count_over_time({app="person-api"} |= "Token request rejected" [3h]))</pre></div></li>
+  </ol>
+  <aside>
+   <h3>Criterios de éxito</h3>
+   <ul class="check">
+    <li><label><input type="checkbox" id="m8-1"><span>Tras <code>make down</code> siguen existiendo <code>loki-data</code> y <code>grafana-data</code></span></label></li>
+    <li><label><input type="checkbox" id="m8-2"><span>Los 10 rechazos de la misión 5 siguen apareciendo en Loki</span></label></li>
+    <li><label><input type="checkbox" id="m8-3"><span>Puedo entrar en Grafana con la contraseña de la misión 7</span></label></li>
+   </ul>
+   <details><summary>Pregunta: ¿qué comando borraría también los logs, y qué riesgo de operación tiene Loki tal como está?</summary><p><code>docker compose down -v</code> elimina los volúmenes. El riesgo: <code>loki-config.yaml</code> no configura retención, así que <code>loki-data</code> crece sin límite.</p></details>
+   <p class="slide">Guía: diapositivas 4 y 8.</p>
+  </aside>
+ </div>
+</div></section>
+
+<!-- M9 -->
+<section class="band m" id="m9" data-m="m9"><div class="wrap">
+ <div class="mh"><span class="num">9</span><h2>Desplegar un cambio con Skaffold</h2><span class="dur">20 min</span></div>
+ <p class="goal"><b>Objetivo:</b> cambiar un mensaje de log, dejar que <code>make dev</code> lo construya y despliegue solo, verlo en Loki y comprobar que Ctrl-C baja el stack.</p>
+ <div class="grid">
+  <ol class="st">
+   <li><p>Para lo que tengas levantado y arranca el bucle de desarrollo. Deja esta terminal ocupada y usa otra para lo demás.</p><div class="code"><pre>make down
+make dev       <span class="c"># skaffold dev --cache-artifacts=false</span></pre></div></li>
+   <li><p>En la otra terminal, cambia el mensaje de creación de personas y guarda el archivo.</p><div class="code"><pre>sed -i 's/"Created person id={}"/"Created person id={} (lab)"/' \
+  src/main/java/com/example/person/PersonService.java
+git diff --stat</pre></div></li>
+   <li><p>Espera a que Skaffold reconstruya y el hook recree <code>person-api</code>. Luego, con variables recargadas, pide token y crea una persona.</p><div class="code"><pre>set -a; . ./.env; set +a; J='Content-Type: application/json'
+TOKEN=$(curl -s -u "person-client:$API_CLIENT_SECRET" -d grant_type=client_credentials \
+  localhost:8080/oauth2/token | jq -r .access_token)
+curl -s -H "Authorization: Bearer $TOKEN" -H "$J" localhost:8080/api/v1/persons \
+  -d '{"firstName":"Grace","lastName":"Hopper","email":"grace@example.com"}'</pre></div></li>
+   <li><p>Busca el mensaje en Explore, pulsa Ctrl-C en la terminal de <code>make dev</code> y deshaz el cambio.</p><div class="code"><pre>{app="person-api"} |= "(lab)"         <span class="c"># en Explore</span>
+docker compose ps                      <span class="c"># tras Ctrl-C</span>
+git restore src/main/java/com/example/person/PersonService.java</pre></div></li>
+  </ol>
+  <aside>
+   <h3>Criterios de éxito</h3>
+   <ul class="check">
+    <li><label><input type="checkbox" id="m9-1"><span>Al guardar, Skaffold reconstruye sin que lance ningún comando</span></label></li>
+    <li><label><input type="checkbox" id="m9-2"><span>Loki muestra «Created person id=1 (lab)»</span></label></li>
+    <li><label><input type="checkbox" id="m9-3"><span>Tras Ctrl-C, <code>docker compose ps</code> no lista ningún contenedor</span></label></li>
+    <li><label><input type="checkbox" id="m9-4"><span><code>git status</code> vuelve a estar limpio</span></label></li>
+   </ul>
+   <details><summary>Pregunta: ¿por qué <code>make dev</code> pasa <code>--cache-artifacts=false</code>?</summary><p>El despliegue va en un hook posterior al build, porque Skaffold no tiene deployer de Compose. Si la imagen está en la caché de Skaffold, el build se salta y el hook con él, y no se levantaría nada.</p></details>
+   <p class="warn">Requiere Skaffold con un daemon Docker. Con Podman, sustituye el paso 1 por <code>docker build -t person-api:latest . &amp;&amp; docker compose up -d --force-recreate person-api</code> tras cada cambio. Esta misión no se ensayó con Skaffold real.</p>
+   <p class="slide">Guía: diapositiva 9, «Desplegar».</p>
+  </aside>
+ </div>
+</div></section>
+
+<!-- M10 -->
+<section class="band m" id="m10" data-m="m10"><div class="wrap">
+ <div class="mh"><span class="num">10</span><h2>Romper un test a propósito y leer la CI</h2><span class="dur">15 min</span></div>
+ <p class="goal"><b>Objetivo:</b> ver los 9 tests en verde, hacer fallar uno con un cambio de configuración, entender por qué, y saber qué job de la CI detectaría cada tipo de fallo.</p>
+ <div class="grid">
+  <ol class="st">
+   <li><p>Ejecuta la suite completa.</p><div class="code"><pre>make test     <span class="c"># mvn -B verify</span></pre></div></li>
+   <li><p>Baja el límite de intentos del perfil de test de 5 a 3 y ejecuta solo el test del limitador.</p><div class="code"><pre>sed -i 's/max-failed-attempts: 5/max-failed-attempts: 3/' src/test/resources/application-test.yml
+mvn -q test -Dtest='PersonApiTests#bruteForceIsRateLimited'</pre></div></li>
+   <li><p>Lee el fallo y restaura el archivo.</p><div class="code"><pre>git restore src/test/resources/application-test.yml</pre></div></li>
+   <li><p>Abre <code>.github/workflows/ci.yml</code> y responde la tabla de la derecha.</p></li>
+  </ol>
+  <aside>
+   <h3>Criterios de éxito</h3>
+   <ul class="check">
+    <li><label><input type="checkbox" id="m10-1"><span><code>make test</code> termina con 9 tests y 0 fallos</span></label></li>
+    <li><label><input type="checkbox" id="m10-2"><span>El test falla con «Status expected:&lt;401&gt; but was:&lt;429&gt;»</span></label></li>
+    <li><label><input type="checkbox" id="m10-3"><span>Tras restaurar, <code>git status</code> está limpio</span></label></li>
+   </ul>
+   <table class="t" style="margin-top:12px">
+    <thead><tr><th>Si pasa esto…</th><th>lo detecta</th></tr></thead>
+    <tbody>
+     <tr><td>Un test roto</td><td><details><summary>Ver</summary><p><code>build-test</code></p></details></td></tr>
+     <tr><td>Una CVE crítica corregible en la imagen base</td><td><details><summary>Ver</summary><p><code>image-scan</code> (Trivy)</p></details></td></tr>
+     <tr><td>Alguien borra el JSON del dashboard</td><td><details><summary>Ver</summary><p><code>compose-smoke</code>: busca el dashboard en Grafana</p></details></td></tr>
+    </tbody>
+   </table>
+   <details><summary>Pregunta: ¿por qué falla exactamente en el cuarto intento?</summary><p>El test espera cinco 401 seguidos. Con el límite en 3, la IP queda bloqueada tras el tercer fallo y el cuarto intento ya recibe 429.</p></details>
+   <p class="slide">Guía: diapositiva 10, «Tests y CI».</p>
+  </aside>
+ </div>
+</div></section>
+
+<!-- Reto -->
+<section class="band m" id="reto" data-m="reto"><div class="wrap">
+ <div class="mh"><span class="num">Reto</span><h2>Simulacro de incidentes</h2><span class="dur">15 min</span></div>
+ <p class="goal"><b>Objetivo:</b> provocar dos averías de configuración reales, diagnosticarlas solo con los mensajes del sistema y devolver el stack a verde.</p>
+ <div class="grid">
+  <ol class="st">
+   <li><p>Haz una copia del <code>.env</code> y levanta el stack si no lo está.</p><div class="code"><pre>cp .env .env.bak
+docker compose up -d</pre></div></li>
+   <li><p><b>Incidente A.</b> Abre una terminal <b>nueva</b> en la raíz del repo (sin variables exportadas) y quédate en ella hasta el final del reto. Vacía el secreto del cliente e intenta recrear la API. Anota el mensaje.</p><div class="code"><pre>sed -i 's/^API_CLIENT_SECRET=.*/API_CLIENT_SECRET=/' .env
+docker compose up -d --force-recreate person-api
+cp .env.bak .env</pre></div></li>
+   <li><p><b>Incidente B.</b> Pon una clave de ejemplo en <code>JWT_SECRET</code>, recrea la API y diagnostica con <code>ps</code> y los logs.</p><div class="code"><pre>sed -i 's/^JWT_SECRET=.*/JWT_SECRET=change-me-change-me-change-me-change-me/' .env
+docker compose up -d --force-recreate person-api
+docker compose ps person-api
+docker compose logs person-api | grep -A2 'Reason'</pre></div></li>
+   <li><p>Restaura y comprueba que todo vuelve a estar sano.</p><div class="code"><pre>cp .env.bak .env &amp;&amp; rm .env.bak
+docker compose up -d --force-recreate person-api
+docker compose ps</pre></div></li>
+  </ol>
+  <aside>
+   <h3>Criterios de éxito</h3>
+   <ul class="check">
+    <li><label><input type="checkbox" id="reto-1"><span>A: Compose se niega con «set API_CLIENT_SECRET in .env (min 16 chars)»</span></label></li>
+    <li><label><input type="checkbox" id="reto-2"><span>B: la API no llega a <code>(healthy)</code> y se reinicia</span></label></li>
+    <li><label><input type="checkbox" id="reto-3"><span>B: el log dice «jwt-secret must not be a placeholder value»</span></label></li>
+    <li><label><input type="checkbox" id="reto-4"><span>Tras restaurar, los tres servicios vuelven a <code>(healthy)</code></span></label></li>
+   </ul>
+   <details><summary>Pregunta: ¿por qué el reto exige una terminal nueva?</summary><p>Porque en la terminal de siempre <code>API_CLIENT_SECRET</code> y <code>JWT_SECRET</code> siguen exportadas desde la misión 3, y Compose prefiere las variables de la shell al <code>.env</code>: no verías ninguno de los dos fallos.</p></details>
+   <details><summary>Pregunta: ¿qué ventaja tiene que fallen tan pronto?</summary><p>Un secreto ausente o de ejemplo no llega nunca a producción en silencio: Compose falla antes de crear el contenedor, o la API se niega a arrancar, con un mensaje que dice exactamente qué falta.</p></details>
+   <p class="slide">Guía: diapositiva 11, «Si algo falla».</p>
+  </aside>
+ </div>
+</div></section>
+
+<section class="band" id="cierre"><div class="wrap">
+ <h2>Cierre: entrega tus evidencias y deja la máquina limpia</h2>
+ <div class="rules">
+  <div><h3>Evidencias que entregar</h3><ul><li>Salida de <code>docker compose ps</code> con los tres servicios <code>(healthy)</code>.</li><li>Carga decodificada del JWT, sin el token completo.</li><li>Tabla de códigos de la misión 5 con un comando por código.</li><li>Captura del dashboard filtrado por WARN y de la consulta que devuelve 10.</li><li>Fallo del test de la misión 10, con tu explicación.</li></ul></div>
+  <div><h3>Limpieza</h3><div class="code"><pre>docker compose down -v     <span class="c"># borra contenedores, logs y Grafana</span>
+docker rmi person-api:latest
+rm .env                    <span class="c"># opcional</span></pre></div></div>
+  <div><h3>Ensayo</h3><p>Las misiones 1 a 8, la 10 y el reto se ensayaron sobre el stack real con Podman y podman-compose. Los códigos, conteos y mensajes que piden los criterios de éxito son los que se obtuvieron. La misión 9 no se ejecutó, por falta de Skaffold.</p></div>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Basado en la rama <code>feature/person-api-jwt-keycloak-loki</code> (commit <code>a921f85</code>) y en la <a href="https://claude.ai/artifact/FoQ8aB1ULQ71rYpxpgXku9">Guía de operación Person API</a>.</div></footer>
+
+<script>
+{
+ const KEY = 'lab-person-api-v1-adrian-coronel';
+ const boxes = [...document.querySelectorAll('.check input[type=checkbox]')];
+ const missions = [...document.querySelectorAll('section.m')].map(s => s.dataset.m);
+ const route = [...document.querySelectorAll('#route a')];
+ const links = [...document.querySelectorAll('#links a[data-m]')];
+ const fill = document.getElementById('fill');
+ const prog = document.getElementById('prog');
+ let state = {done: {}};
+
+ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} };
+ const missionDone = m => {
+  const own = boxes.filter(b => b.id.startsWith(m + '-'));
+  return own.length > 0 && own.every(b => state.done[b.id]);
+ };
+ const paint = () => {
+  boxes.forEach(b => { b.checked = !!state.done[b.id]; });
+  let n = 0;
+  missions.forEach(m => {
+   const d = missionDone(m);
+   if (d) n++;
+   document.getElementById(m).classList.toggle('done-m', d);
+  });
+  route.forEach(a => a.classList.toggle('done', missionDone(a.dataset.m)));
+  links.forEach(a => a.classList.toggle('done', missionDone(a.dataset.m)));
+  let last = -1;
+  route.forEach((a, i) => { if (a.classList.contains('done')) last = i; });
+  fill.style.width = last < 0 ? '0' : (last / (route.length - 1) * 100) + '%';
+  prog.innerHTML = '';
+  const s = document.createElement('strong');
+  s.textContent = n + ' de ' + missions.length;
+  prog.append(s, ' misiones completadas');
+ };
+ const start = data => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
+  state = (data && data.done) ? data : (saved && saved.done ? saved : {done: {"m1-1":true,"m1-2":true,"m1-3":true,"m1-4":true,"m2-1":true,"m2-2":true,"m2-3":true,"m2-4":true,"m3-1":true,"m3-2":true,"m3-3":true,"m3-4":true,"m4-1":true,"m4-2":true,"m4-3":true,"m4-4":true,"m5-1":true,"m5-2":true,"m5-3":true,"m5-4":true,"m6-1":true,"m6-2":true,"m6-3":true,"m6-4":true,"m7-1":true,"m7-2":true,"m7-3":true,"m7-4":true,"m8-1":true,"m8-2":true,"m8-3":true,"m9-1":true,"m9-2":true,"m9-3":true,"m9-4":true,"m10-1":true,"m10-2":true,"m10-3":true,"reto-1":true,"reto-2":true,"reto-3":true,"reto-4":true}});
+  paint();
+ };
+
+ boxes.forEach(b => b.addEventListener('change', () => {
+  if (b.checked) state.done[b.id] = true; else delete state.done[b.id];
+  save(); paint();
+ }));
+ document.getElementById('reset').addEventListener('click', () => {
+  state = {done: {}}; save(); paint();
+ });
+
+ document.querySelectorAll('.code').forEach(c => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'Copiar';
+  btn.setAttribute('aria-label', 'Copiar comandos');
+  btn.addEventListener('click', async () => {
+   const pre = c.querySelector('pre');
+   const text = [...pre.childNodes].map(n => n.nodeType === 1 && n.classList.contains('c') ? '' : n.textContent).join('').replace(/[ \t]+$/gm, '');
+   try { await navigator.clipboard.writeText(text); btn.textContent = 'Copiado'; }
+   catch (_) { btn.textContent = 'Selecciona y copia'; }
+   setTimeout(() => { btn.textContent = 'Copiar'; }, 1600);
+  });
+  c.prepend(btn);
+ });
+
+ window.claude?.hot?.snapshot?.(() => state);
+ if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
